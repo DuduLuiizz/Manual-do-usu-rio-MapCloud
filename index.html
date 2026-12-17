@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP MapCloud — Manual de Uso | Edição de Portfólio</title>
+<script src="assets/vendor/html2canvas-1.4.1.min.js"></script>
+<script src="assets/vendor/jspdf-2.5.1.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f9f9f9;
+    --surface: #ffffff;
+    --border: #e4e4e4;
+    --accent: #00c9a7;
+    --accent-dark: #009e84;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --step-bg: #f0faf8;
+    --warning-bg: #fffbeb;
+    --warning-border: #f59e0b;
+    --sidebar-w: 260px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: #0d1f1c;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+    padding: 0 0 2rem;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  .sidebar::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
+
+  .sidebar-logo {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-logo .brand {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .sidebar-logo .appname {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0.15rem;
+  }
+
+  .sidebar-logo .sub {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    margin-top: 0.1rem;
+  }
+
+  .nav-section {
+    padding: 0.5rem 1rem 0.25rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: block;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    color: #fff;
+    border-left-color: var(--accent);
+    background: rgba(0,201,167,0.08);
+  }
+
+  .nav-item .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d1f1c;
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 2rem 2.5rem 4rem;
+    max-width: 960px;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .topbar .meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  .btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--accent);
+    color: #0d1f1c;
+    border: none;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-pdf:hover { background: var(--accent-dark); }
+
+  /* SECTION */
+  .section {
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .section-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .section-header p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+  }
+
+  .badge-version {
+    display: inline-block;
+    background: #e8f5f2;
+    color: var(--accent-dark);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 20px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+
+  /* CONCEPT BOX */
+  .concept-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .concept-box h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .concept-box p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  /* STEPS */
+  .steps-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1rem;
+    position: relative;
+  }
+
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d1f1c;
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.65rem;
+  }
+
+  .step-card h4 {
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    line-height: 1.35;
+  }
+
+  .step-card p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* DETAIL STEPS (numbered list) */
+  .detail-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .detail-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .detail-step .num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d1f1c;
+    font-size: 0.75rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .detail-step .content h4 {
+    font-size: 0.87rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .detail-step .content p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  /* TYPES */
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .type-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+  }
+
+  .type-card .tag {
+    display: inline-block;
+    background: #e8f5f2;
+    color: var(--accent-dark);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0.18rem 0.5rem;
+    border-radius: 20px;
+    margin-bottom: 0.5rem;
+  }
+
+  .type-card p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  /* OPTIONAL FIELDS */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .field-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+  }
+
+  .field-item .label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+
+  .field-item .desc {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  /* ALERT BOX */
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .alert .icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* INFO VARIANTS */
+  .info-box {
+    background: var(--step-bg);
+    border: 1px solid #b2dfd7;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #1a4a42;
+  }
+
+  .info-box strong { font-weight: 700; }
+
+  /* SUBSECTION TITLE */
+  .sub-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 1.5rem 0 0.75rem;
+    color: var(--text);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sub-title:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  /* STATUS BADGES */
+  .status-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .status-badge {
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .status-badge.approved { background: #dcfce7; color: #166534; }
+  .status-badge.rejected { background: #fee2e2; color: #991b1b; }
+
+  /* PRINT */
+  @media print {
+    .sidebar, .topbar .btn-pdf { display: none !important; }
+    .main { margin-left: 0 !important; padding: 1rem !important; }
+    .section { display: block !important; page-break-after: always; }
+    body { display: block; }
+  }
+
+  /* MOBILE MENU TOGGLE */
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 1.1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* MOBILE OVERLAY */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 99;
+  }
+
+  .sidebar-overlay.show { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .sidebar {
+      width: 80%;
+      max-width: 300px;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 100;
+    }
+
+    .sidebar.open { transform: translateX(0); }
+
+    .main {
+      margin-left: 0;
+      max-width: 100%;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .topbar {
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .menu-toggle { display: inline-flex; }
+
+    .topbar h1 { font-size: 1.15rem; }
+
+    .section-header h2 { font-size: 1.25rem; }
+
+    .btn-pdf {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.78rem;
+    }
+
+    .steps-grid, .types-grid, .fields-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* TELAS GRANDES */
+  @media (min-width: 1280px) {
+    .main {
+      max-width: calc(100vw - var(--sidebar-w) - 3rem);
+      padding: 2.5rem 3.5rem 4rem;
+    }
+  }
+
+  /* SIDEBAR GROUPS */
+  .nav-group-title {
+    padding: 0.9rem 1.25rem 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nav-group-title .icon { font-size: 0.85rem; }
+  .nav-sub-item {
+    display: block;
+    padding: 0.5rem 1.25rem 0.5rem 2.1rem;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .nav-sub-item:hover, .nav-sub-item.active {
+    color: #fff;
+    border-left-color: var(--accent);
+    background: rgba(0,201,167,0.08);
+  }
+  .nav-sub-item .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: rgba(0,201,167,0.25);
+    color: var(--accent);
+    font-size: 0.62rem;
+    font-weight: 700;
+    margin-right: 0.45rem;
+    flex-shrink: 0;
+  }
+  .nav-sub-item.active .num { background: var(--accent); color: #0d1f1c; }
+
+  .nav-category {
+    padding: 0.4rem 1.25rem 0.15rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.28);
+    font-weight: 600;
+  }
+
+  /* MODULE IMAGES */
+  .module-img {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    display: block;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  /* Screenshots de celular do Set Transporte — centraliza e limita largura */
+  #st-dashboard .module-img,
+  #st-entregas .module-img,
+  #st-coletas .module-img,
+  #st-configuracoes .module-img {
+    width: auto;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .btn-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #0d1f1c;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    transition: background 0.15s ease;
+  }
+  .btn-video:hover {
+    background: var(--accent-dark);
+  }
+
+  /* VIDEO MODAL */
+  .video-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .video-modal-overlay.show {
+    display: flex;
+  }
+  .video-modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 720px;
+  }
+  .video-modal-content video {
+    width: 100%;
+    max-height: 80vh;
+    border-radius: 10px;
+    display: block;
+    background: #000;
+  }
+  .video-modal-close {
+    position: absolute;
+    top: -2.5rem;
+    right: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .img-caption {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: -1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* PLACEHOLDER para prints ainda não capturados */
+  .img-placeholder {
+    width: 100%;
+    border-radius: 10px;
+    border: 2px dashed #f59e0b;
+    background: #fffbeb;
+    margin-bottom: 1.5rem;
+    padding: 2.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+  .img-placeholder .ph-icon { font-size: 2rem; }
+  .img-placeholder .ph-title { font-size: 0.85rem; font-weight: 700; color: #92400e; }
+  .img-placeholder .ph-desc { font-size: 0.75rem; color: #78716c; max-width: 380px; line-height: 1.45; }
+
+  /* MOTORISTA BADGE */
+  .badge-role {
+    display: inline-block;
+    background: #1e3a5f;
+    color: #60a5fa;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 20px;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+    letter-spacing: 0.04em;
+  }
+
+
+
+  /* Screenshots verticais do Set Transporte */
+  #st-dashboard .module-img, #st-romaneios .module-img, #st-entregas .module-img,
+  #st-coletas .module-img, #st-abastecimento .module-img, #st-manutencao .module-img,
+  #st-pneu .module-img, #st-envio .module-img, #st-configuracoes .module-img,
+  #st-balcao-romaneio .module-img, #st-balcao-mdfe .module-img,
+  #st-balcao-cotacao .module-img, #st-balcao-configuracoes .module-img {
+    width: auto;
+    max-width: min(380px, 100%);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .flow-line {
+    background: var(--step-bg); border: 1px solid #b2dfd7; border-radius: 8px;
+    padding: 1rem 1.2rem; margin-bottom: 1.5rem; line-height: 1.7;
+    color: #1a4a42; font-size: 0.84rem;
+  }
+
+</style>
+</head>
+<body><!-- Edição demonstrativa: registros operacionais omitidos e imagens anonimizadas. Não é uma instância do aplicativo. -->
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">Group MapCloud</div>
+    <div class="appname">APP MapCloud</div>
+    <div class="sub">Documentação — Sistema TMS</div>
+  </div>
+
+  <div class="nav-group-title"><span class="icon">🚀</span> Geral</div>
+  <div class="nav-category">Primeiros Passos</div>
+  <a class="nav-sub-item" onclick="show('acesso-app', this)"><span class="num">0</span>Acesso ao App</a>
+
+  <div class="nav-group-title"><span class="icon">📦</span> Set Canhoto</div>
+
+  <div class="nav-category">Expedição / Balcão</div>
+  <a class="nav-sub-item active" onclick="show('romaneio-saida', this)"><span class="num">1</span>Romaneio de Saída</a>
+  <a class="nav-sub-item" onclick="show('pre-romaneio', this)"><span class="num">2</span>Pré-Romaneio</a>
+  <a class="nav-sub-item" onclick="show('romaneio-entrada', this)"><span class="num">3</span>Romaneio de Entrada</a>
+  <a class="nav-sub-item" onclick="show('montagem-carga', this)"><span class="num">4</span>Montagem de Carga</a>
+  <a class="nav-sub-item" onclick="show('entrega-balcao', this)"><span class="num">5</span>Entrega Balcão</a>
+  <a class="nav-sub-item" onclick="show('escanear-comprovantes', this)"><span class="num">6</span>Escanear Comprovantes</a>
+  <a class="nav-sub-item" onclick="show('ordem-servico', this)"><span class="num">7</span>Ordem de Serviço</a>
+  <a class="nav-sub-item" onclick="show('configuracoes', this)"><span class="num">8</span>Configurações</a>
+
+  <div class="nav-category" style="margin-top:0.5rem;">Motorista</div>
+  <a class="nav-sub-item" onclick="show('login-motorista', this)"><span class="num">9</span>Login Motorista</a>
+  <a class="nav-sub-item" onclick="show('minhas-entregas', this)"><span class="num">10</span>Minhas Entregas</a>
+  <a class="nav-sub-item" onclick="show('checking-checkout', this)"><span class="num">11</span>Checking / Checkout</a>
+
+  <div class="nav-group-title"><span class="icon">🚛</span> Set Transporte</div>
+  <div class="nav-category">Motorista</div>
+  <a class="nav-sub-item" onclick="show('st-dashboard', this)"><span class="num">12</span>Dashboard</a>
+  <a class="nav-sub-item" onclick="show('st-romaneios', this)"><span class="num">13</span>Meus Romaneios</a>
+  <a class="nav-sub-item" onclick="show('st-entregas', this)"><span class="num">14</span>Entregas</a>
+  <a class="nav-sub-item" onclick="show('st-coletas', this)"><span class="num">15</span>Coletas</a>
+  <a class="nav-sub-item" onclick="show('st-abastecimento', this)"><span class="num">16</span>Abastecimento</a>
+  <a class="nav-sub-item" onclick="show('st-manutencao', this)"><span class="num">17</span>Manutenção</a>
+  <a class="nav-sub-item" onclick="show('st-pneu', this)"><span class="num">18</span>Pneu</a>
+  <a class="nav-sub-item" onclick="show('st-envio', this)"><span class="num">19</span>Envio</a>
+  <a class="nav-sub-item" onclick="show('st-configuracoes', this)"><span class="num">20</span>Configurações / Alterar senha</a>
+  <div class="nav-category" style="margin-top:0.5rem;">Balcão</div>
+  <a class="nav-sub-item" onclick="show('st-balcao-romaneio', this)"><span class="num">21</span>Romaneio</a>
+  <a class="nav-sub-item" onclick="show('st-balcao-mdfe', this)"><span class="num">22</span>Emissão de MDF-e</a>
+  <a class="nav-sub-item" onclick="show('st-balcao-cotacao', this)"><span class="num">23</span>Cotação de Frete</a>
+  <a class="nav-sub-item" onclick="show('st-balcao-configuracoes', this)"><span class="num">24</span>Configurações / Impressora</a>
+</nav>
+
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<main class="main" id="print-area">
+
+  <div class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
+    <div>
+      <h1>Documentação — APP MapCloud</h1>
+      <div class="meta">Edição de portfólio · Sistema TMS · Imagens anonimizadas</div>
+    </div>
+    <button class="btn-pdf" onclick="exportPDF()">
+      ⬇ Exportar PDF
+    </button>
+  </div>
+
+  <!-- ========== 0. ACESSO AO APP ========== -->
+    <div class="section" id="acesso-app">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 00 — Geral</div>
+      <h2>Acesso ao App</h2>
+      <p>Como baixar, instalar e acessar o App MapCloud.</p>
+    </div>
+
+    <div class="sub-title">Vídeo Tutorial</div>
+    <button class="btn-video" onclick="openVideoModal('https://mapcloud.com.br/video_treinamento/Download%20e%20Login.mp4')">▶ Ver Vídeo</button>
+  </div>
+
+  <!-- ========== 1. ROMANEIO DE SAÍDA ========== -->
+    <div class="section active" id="romaneio-saida">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 01 — Set Canhoto</div>
+      <h2>Romaneio de Saída (TMS) <span class="badge-version">v1.7.8</span></h2>
+      <p>Como criar um romaneio de saída pelo App MapCloud.</p>
+    </div>
+
+    <div class="sub-title">Vídeo Tutorial</div>
+    <button class="btn-video" onclick="openVideoModal('https://mapcloud.com.br/video_treinamento/Romaneios.mp4')">▶ Ver Vídeo</button>
+
+    <img src="assets/figuras/fig-001.png" class="module-img" alt="Passos 1 a 4 do Romaneio de Saída">
+    <div class="img-caption">Passos 1–4: acessar, criar, selecionar NFs e definir volumes</div>
+
+    <div class="steps-label">Visão geral — 9 etapas</div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><h4>Acessar Romaneio de Saída</h4><p>Selecione a opção na tela inicial do app.</p></div>
+      <div class="step-card"><div class="step-num">2</div><h4>Criar Romaneio</h4><p>Toque em "+ Criar Romaneio".</p></div>
+      <div class="step-card"><div class="step-num">3</div><h4>Selecionar Notas Fiscais</h4><p>Leia o código de barras ou digite a numeração da NF.</p></div>
+      <div class="step-card"><div class="step-num">4</div><h4>Quantidade de Volumes</h4><p>Adicione a quantidade de volumes de cada NF.</p></div>
+      <div class="step-card"><div class="step-num">5</div><h4>Tipo de Romaneio</h4><p>Escolha entre Motorista, Transportadora ou Transferência.</p></div>
+      <div class="step-card"><div class="step-num">6</div><h4>Casos de Preenchimento</h4><p>Combine motorista e transportadora conforme o fluxo.</p></div>
+      <div class="step-card"><div class="step-num">7</div><h4>Dados Opcionais</h4><p>Pallets, veículo, temperatura, higrômetro, spots.</p></div>
+      <div class="step-card"><div class="step-num">8</div><h4>Criar Pré-Romaneio</h4><p>Finalize tocando em "Criar Pré-Romaneio".</p></div>
+      <div class="step-card"><div class="step-num">9</div><h4>Assinatura</h4><p>Assine agora ou crie sem assinatura para assinar depois.</p></div>
+    </div>
+
+    <div class="alert"><span class="icon">💡</span><span>Atenção às notas selecionadas e à quantidade de volumes antes de finalizar.</span></div>
+
+    <div class="sub-title">Tipos de Romaneio</div>
+    <img src="assets/figuras/fig-002.png" class="module-img" alt="Seleção do tipo de romaneio">
+    <div class="img-caption">Tela de seleção: Motorista, Transportadora ou Transferência</div>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Motorista</div><p>Para entregas realizadas por motoristas da própria empresa.</p></div>
+      <div class="type-card"><div class="tag">Transportadora</div><p>Para entregas terceirizadas, realizadas por uma transportadora parceira.</p></div>
+      <div class="type-card"><div class="tag">Transferência</div><p>Para movimentação de mercadorias entre armazéns ou centros de distribuição.</p></div>
+    </div>
+
+    <div class="sub-title">Casos de Preenchimento</div>
+    <img src="assets/figuras/fig-003.png" class="module-img" alt="Casos de preenchimento">
+    <div class="img-caption">Tela de informações obrigatórias e casos de preenchimento</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">A</div><div class="content"><h4>Transportadora: Motorista + Transportadora</h4><p>O motorista da empresa transporta a mercadoria até a transportadora parceira, que fica responsável pela entrega ao destino.</p></div></div>
+      <div class="detail-step"><div class="num">B</div><div class="content"><h4>Transferência — Somente Transportadora</h4><p>A transportadora busca a mercadoria diretamente na empresa e entrega na filial de outra cidade.</p></div></div>
+      <div class="detail-step"><div class="num">C</div><div class="content"><h4>Transferência com Motorista + Transportadora</h4><p>O motorista leva até a transportadora indicada, que fica responsável pelo envio à filial de destino.</p></div></div>
+    </div>
+
+    <div class="sub-title">Dados Opcionais</div>
+    <img src="assets/figuras/fig-004.png" class="module-img" alt="Dados opcionais do romaneio">
+    <div class="img-caption">Campos opcionais: pallets, veículo, temperatura, higrômetro, spots</div>
+    <div class="fields-grid">
+      <div class="field-item"><div class="label">Quantidade de Pallets</div><div class="desc">Número de pallets utilizados no carregamento.</div></div>
+      <div class="field-item"><div class="label">Veículo</div><div class="desc">Placa do veículo que realizará o transporte.</div></div>
+      <div class="field-item"><div class="label">Temperatura Aferida (Baú)</div><div class="desc">Temperatura medida no interior do baú no momento do carregamento.</div></div>
+      <div class="field-item"><div class="label">Higrômetro do Veículo</div><div class="desc">Nível de umidade relativa do ar medido no veículo.</div></div>
+      <div class="field-item"><div class="label">Spot Carga</div><div class="desc">Local (spot) onde a carga foi posicionada no armazém.</div></div>
+      <div class="field-item"><div class="label">Spot TAG</div><div class="desc">TAG de rastreamento vinculada ao spot de carga.</div></div>
+    </div>
+
+    <div class="sub-title">Assinatura</div>
+    <img src="assets/figuras/fig-005.png" class="module-img" alt="Opções de assinatura">
+    <div class="img-caption">Tela de decisão: assinar agora ou criar sem assinatura</div>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Sim, Assinar Agora</div><p>O romaneio é criado e assinado com foto e assinatura. Fica disponível no Painel de Logística e na tela Romaneio do Set Canhoto.</p></div>
+      <div class="type-card"><div class="tag">Não, Criar Sem Assinatura</div><p>Salvo como Pré-Romaneio, pendente de assinatura. Pode ser localizado e assinado na tela de Pré-Romaneios.</p></div>
+    </div>
+  </div>
+
+  <!-- ========== 2. PRÉ-ROMANEIO ========== -->
+    <div class="section" id="pre-romaneio">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 02 — Set Canhoto</div>
+      <h2>Pré-Romaneio (TMS) <span class="badge-version">v1.7.8</span></h2>
+      <p>Como assinar e finalizar romaneios pendentes no App MapCloud.</p>
+    </div>
+
+    <div class="sub-title">Vídeo Tutorial</div>
+    <button class="btn-video" onclick="openVideoModal('https://mapcloud.com.br/video_treinamento/Romaneios.mp4')">▶ Ver Vídeo</button>
+
+    <div class="concept-box">
+      <h3>O que é o Pré-Romaneio?</h3>
+      <p>Reúne os romaneios criados em <strong>Romaneio de Saída</strong> que ainda não foram assinados. Após a assinatura ser concluída, o romaneio é automaticamente direcionado para o <strong>Set Canhoto</strong>, onde pode ser acessado pela tela de Romaneio.</p>
+    </div>
+
+    <img src="assets/figuras/fig-006.png" class="module-img" alt="Set Canhoto com aba Romaneio">
+    <div class="img-caption">Página inicial do Set Canhoto — aba lateral com opção Romaneio</div>
+
+    <div class="steps-label">Passo a passo — 6 etapas</div>
+    <img src="assets/figuras/fig-007.png" class="module-img" alt="Passos 1 a 4 do Pré-Romaneio">
+    <div class="img-caption">Passos 1–4: acessar, localizar, conferir e confirmar assinatura</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar Pré-Romaneio</h4><p>Acesse a opção "Pré-Romaneio" na tela inicial do app.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Localizar o Romaneio</h4><p>Busque por número do romaneio, número da NF, seleção na lista ou código de barras.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Conferir Informações</h4><p>Verifique os dados do romaneio antes de prosseguir.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Confirmar Assinatura</h4><p>Confirme que a assinatura será realizada.</p></div></div>
+      <div class="detail-step"><div class="num">5</div><div class="content"><h4>Preencher Informações</h4><p>Foto do documento ou CPF do responsável (não é obrigatório ambos).</p></div></div>
+      <div class="detail-step"><div class="num">6</div><div class="content"><h4>Assinar e Finalizar</h4><p>Após a assinatura o botão "Assinar e Finalizar" é liberado. Confirme para concluir.</p></div></div>
+    </div>
+
+    <img src="assets/figuras/fig-008.png" class="module-img" alt="Formulário e finalização do Pré-Romaneio">
+    <div class="img-caption">Passos 5–6: foto do documento, CPF, assinatura e confirmação final</div>
+    <div class="alert"><span class="icon">💡</span><span>Atenção à numeração das NFs e Romaneios. Evite transtornos.</span></div>
+  </div>
+
+  <!-- ========== 3. ROMANEIO DE ENTRADA ========== -->
+    <div class="section" id="romaneio-entrada">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 03 — Set Canhoto</div>
+      <h2>Romaneio de Entrada (TMS) <span class="badge-version">v1.7.8</span></h2>
+      <p>Como confirmar o recebimento de mercadorias na filial de destino.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>O que é o Romaneio de Entrada?</h3>
+      <p>Reúne os romaneios de <strong>transferência</strong> emitidos anteriormente para movimentação de mercadorias entre filiais. Aqui você realiza a <strong>entrada das notas fiscais</strong> que estavam em trânsito, confirmando o recebimento na filial de destino e finalizando o processo de transferência.</p>
+    </div>
+
+    <img src="assets/figuras/fig-009.png" class="module-img" alt="Conceito do Romaneio de Entrada">
+    <div class="img-caption">Criados em Romaneio de Saída (Transferência) → recebidos em Romaneios de Entrada</div>
+
+    <div class="info-box">
+      <strong>Fluxo:</strong> Os romaneios são <strong>criados</strong> em Romaneio de Saída (como tipo Transferência) e <strong>recebidos</strong> aqui na tela de Romaneios de Entrada.
+    </div>
+
+    <div class="steps-label">Passo a passo — 6 etapas</div>
+    <img src="assets/figuras/fig-010.png" class="module-img" alt="Passos 1 a 4 do Romaneio de Entrada">
+    <div class="img-caption">Passos 1–4: acessar, localizar, conferir e confirmar recebimento</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar Romaneio de Entrada</h4><p>Acesse a opção "Romaneios de Entrada" na tela inicial.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Localizar o Romaneio</h4><p>Busque por número do romaneio ou NF, ou selecione na lista.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Conferir Informações</h4><p>Verifique os detalhes do romaneio (origem, NFs, volumes).</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Confirmar Recebimento</h4><p>Toque em "Confirmar Recebimento" para iniciar o processo.</p></div></div>
+      <div class="detail-step"><div class="num">5</div><div class="content"><h4>Preencher Informações</h4><p>Tire fotos do documento (frente e verso) do responsável pela entrega da mercadoria.</p></div></div>
+      <div class="detail-step"><div class="num">6</div><div class="content"><h4>Finalizar</h4><p>Após a assinatura o botão "Confirmar Recebimento" é liberado. Confirme novamente para concluir.</p></div></div>
+    </div>
+
+    <img src="assets/figuras/fig-011.png" class="module-img" alt="Formulário e finalização do Romaneio de Entrada">
+    <div class="img-caption">Passos 5–6: fotos do documento (frente/verso), assinatura e confirmação</div>
+    <div class="alert"><span class="icon">💡</span><span>Atenção à numeração das NFs e Romaneios. Evite transtornos.</span></div>
+  </div>
+
+  <!-- ========== 4. MONTAGEM DE CARGA ========== -->
+    <div class="section" id="montagem-carga">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 04 — Set Canhoto</div>
+      <h2>Montagem de Carga (TMS) <span class="badge-version">v1.6.2</span></h2>
+      <p>Como organizar, conferir e expedir volumes vinculados a um romaneio.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>O que é Montagem de Carga?</h3>
+      <p>Processo responsável por organizar, conferir e expedir os volumes que compõem uma carga, garantindo que todas as notas fiscais estejam corretamente vinculadas e os volumes devidamente identificados antes do envio.</p>
+    </div>
+
+    <img src="assets/figuras/fig-012.png" class="module-img" alt="Diagrama do processo de Montagem de Carga">
+    <div class="img-caption">Fluxo completo: Romaneio criado → Volumes separados → Carga enviada → Destino</div>
+
+    <div class="info-box">
+      <strong>Como funciona:</strong> O processo se inicia no <strong>Set Canhoto</strong>, onde é criado o romaneio e geradas as etiquetas de volume. No <strong>App</strong>, as etiquetas são escaneadas e conferidas. Após a conferência, o sistema redireciona para a tela de Romaneio onde a assinatura é realizada, finalizando a expedição.
+    </div>
+
+    <div class="sub-title">Parte 1 — Painel Logística (Set Canhoto)</div>
+    <div class="steps-label">4 etapas no sistema</div>
+    <img src="assets/figuras/fig-013.png" class="module-img" alt="Passos 1 a 4 no Painel Logística">
+    <div class="img-caption">Set Canhoto: acessar romaneios, localizar, gerar etiquetas e imprimir PDF</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Acessar Romaneios</h4><p>Selecione "Romaneios" na aba lateral do Set Canhoto.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Localizar o Romaneio</h4><p>Busque por número do romaneio, número da NFe ou chave NFe.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Gerar Etiquetas</h4><p>Clique no botão de gerar etiquetas de volume do romaneio.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Imprimir PDF</h4><p>Uma nova guia abre com o PDF de todas as etiquetas, de acordo com os volumes do romaneio.</p></div></div>
+    </div>
+
+    <div class="sub-title">Parte 2 — App MapCloud</div>
+    <div class="steps-label">8 etapas no aplicativo</div>
+    <img src="assets/figuras/fig-014.png" class="module-img" alt="Passos 1 a 4 no App">
+    <div class="img-caption">App: acessar Montagem de Carga, escanear QR Code, todos os volumes e conferir</div>
+    <img src="assets/figuras/fig-015.png" class="module-img" alt="Passos 5 a 8 no App">
+    <div class="img-caption">App: confirmar recebimento, conferir romaneio, assinar e finalizar</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Acessar Montagem de Carga</h4><p>Selecione a opção "Montagem de Carga" na tela inicial do app.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Escanear QR Code</h4><p>Realize o scan do QR Code das etiquetas de volume geradas no painel logístico.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Escanear Todos os Volumes</h4><p>Scan das etiquetas de todos os volumes pertencentes à carga.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Conferir Volumes</h4><p>Confira se todos os volumes foram lidos e realize a "Confirmação do Recebimento".</p></div></div>
+      <div class="detail-step"><div class="num">5</div><div class="content"><h4>Confirmar Recebimento</h4><p>Confirme o recebimento dos volumes escaneados.</p></div></div>
+      <div class="detail-step"><div class="num">6</div><div class="content"><h4>Conferir Romaneio</h4><p>Confira as informações (romaneio, notas) e clique em Assinar.</p></div></div>
+      <div class="detail-step"><div class="num">7</div><div class="content"><h4>Preencher e Coletar Assinatura</h4><p>Preencha as informações solicitadas e colete a assinatura do responsável.</p></div></div>
+      <div class="detail-step"><div class="num">8</div><div class="content"><h4>Finalizar e Criar Romaneio</h4><p>Após o preenchimento o botão "Finalizar e Criar Romaneio" é liberado. Finalize o processo.</p></div></div>
+    </div>
+
+    <div class="alert"><span class="icon">💡</span><span>Atenção ao número do Romaneio, NFe's e volumes. Evite transtornos!</span></div>
+  </div>
+
+  <!-- ========== 5. ENTREGA BALCÃO ========== -->
+    <div class="section" id="entrega-balcao">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 05 — Set Canhoto</div>
+      <h2>Entrega Balcão (TMS) <span class="badge-version">v1.7.8</span></h2>
+      <p>Como registrar uma entrega de balcão pelo App MapCloud.</p>
+    </div>
+
+    <div class="sub-title">Vídeo Tutorial</div>
+    <button class="btn-video" onclick="openVideoModal('https://mapcloud.com.br/video_treinamento/Entrega%20Balc%c3%a3o.mp4')">▶ Ver Vídeo</button>
+
+    <div class="steps-label">Passo a passo — 6 etapas</div>
+    <img src="assets/figuras/fig-016.png" class="module-img" alt="Passos 1 a 4 da Entrega Balcão">
+    <div class="img-caption">Passos 1–4: acessar, localizar nota, conferir e confirmar entrega</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar Entrega Balcão</h4><p>Acesse a opção "Entrega Balcão" na tela inicial.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Localizar a Nota</h4><p>Busque a nota por texto, selecione na lista, escaneie o código de barras ou leia o QRCode.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Conferir Informações</h4><p>Verifique os dados da nota fiscal e do cliente.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Confirmar Entrega</h4><p>Confirme que a entrega será realizada.</p></div></div>
+      <div class="detail-step"><div class="num">5</div><div class="content"><h4>Preencher Dados</h4><p>CPF do cliente, validação de usuário (QR Code), foto do produto e foto da identidade.<br><strong>Atenção:</strong> a única obrigatoriedade é a assinatura. Os demais campos servem de respaldo jurídico.</p></div></div>
+      <div class="detail-step"><div class="num">6</div><div class="content"><h4>Finalizar Entrega</h4><p>Após o preenchimento dos campos obrigatórios, o botão "Finalizar Entrega" fica ativo. Clique para concluir.</p></div></div>
+    </div>
+
+    <img src="assets/figuras/fig-017.png" class="module-img" alt="Formulário de Entrega Balcão">
+    <div class="img-caption">Passos 5–6: campos do formulário e botão Finalizar Entrega</div>
+    <div class="alert"><span class="icon">💡</span><span>Atenção à numeração da NF / Nome do Cliente. Evite transtornos.</span></div>
+  </div>
+
+  <!-- ========== 6. ESCANEAR COMPROVANTES ========== -->
+    <div class="section" id="escanear-comprovantes">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 06 — Set Canhoto</div>
+      <h2>Escanear Comprovantes (TMS) <span class="badge-version">v1.7.8</span></h2>
+      <p>Como registrar comprovantes de notas fiscais enviadas pelo balcão.</p>
+    </div>
+
+    <div class="sub-title">Vídeo Tutorial</div>
+    <button class="btn-video" onclick="openVideoModal('https://mapcloud.com.br/video_treinamento/Escancarado%20comprovantes.mp4')">▶ Ver Vídeo</button>
+
+    <div class="concept-box">
+      <h3>O que é Escanear Comprovante?</h3>
+      <p>Tela para registrar os comprovantes das notas fiscais enviadas pelo balcão. Escaneie ou fotografe o comprovante para vincular o registro de entrega à nota fiscal correspondente, garantindo o controle e a rastreabilidade das saídas.</p>
+    </div>
+
+    <img src="assets/figuras/fig-018.png" class="module-img" alt="Conceito de Escanear Comprovante">
+    <div class="img-caption">Comprovante vinculado à nota fiscal — rastreabilidade garantida na saída</div>
+
+    <div class="steps-label">Passo a passo — 4 etapas</div>
+    <img src="assets/figuras/fig-019.png" class="module-img" alt="Passos 1 a 4 do Escanear Comprovantes">
+    <div class="img-caption">Passos 1–4: acessar, identificar usuário, preencher e confirmar registro</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar Escanear Comprovantes</h4><p>Acesse a opção "Escanear Comprovantes" na tela inicial.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Identificar Usuário Responsável</h4><p>Escaneie o QR Code do usuário ou informe a senha.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Preencher Informações</h4><p>Tire fotos do comprovante (mínimo 1, máximo 3) e informe a chave ou número da nota fiscal.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Confirmar Registro</h4><p>Ao finalizar, será exibida a confirmação "Nota Registrada!" com o número da NF.</p></div></div>
+    </div>
+
+    <div class="alert"><span class="icon">💡</span><span>Atenção à numeração das NFs e Romaneios. Evite transtornos.</span></div>
+  </div>
+
+  <!-- ========== 7. ORDEM DE SERVIÇO ========== -->
+    <div class="section" id="ordem-servico">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 07 — Set Canhoto</div>
+      <h2>Ordem de Serviço (TMS) <span class="badge-version">v1.6.0</span></h2>
+      <p>Como operar a área de Ordem de Serviço no App MapCloud.</p>
+    </div>
+
+    <div class="steps-label">Passo a passo — 6 etapas</div>
+    <img src="assets/figuras/fig-020.png" class="module-img" alt="Passos 1 a 4 da Ordem de Serviço">
+    <div class="img-caption">Passos 1–4: acessar, localizar OS, conferir informações e confirmar conclusão</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar Ordem de Serviço</h4><p>Acesse a opção "Ordem de Serviço" na tela inicial.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Localizar a OS</h4><p>Busque pelo número do contrato ou selecione na lista. O status da ordem já é exibido durante a seleção.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Conferir Informações</h4><p>Verifique contrato, status, data e valor total da OS.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Confirmar Conclusão</h4><p>Confirme que a Ordem de Serviço será concluída.</p></div></div>
+      <div class="detail-step"><div class="num">5</div><div class="content"><h4>Finalização conforme Status</h4><p>O fluxo varia conforme o status da OS (veja abaixo).</p></div></div>
+      <div class="detail-step"><div class="num">6</div><div class="content"><h4>Salvar OS</h4><p>Após o preenchimento o botão Salvar é ativado. Será exibida a confirmação de todo o processo.</p></div></div>
+    </div>
+
+    <div class="alert"><span class="icon">💡</span><span>Atenção às informações apresentadas. Evite transtornos.</span></div>
+
+    <div class="sub-title">Finalização por Status</div>
+    <img src="assets/figuras/fig-021.png" class="module-img" alt="Telas de finalização por status">
+    <div class="img-caption">Aprovada: avaliação 0–10, experiência e assinatura | Reprovada: motivo, experiência e assinatura</div>
+    <div class="status-row">
+      <span class="status-badge approved">✔ Ordem Aprovada</span>
+      <span class="status-badge rejected">✘ Ordem Reprovada</span>
+    </div>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag" style="background:#dcfce7;color:#166534;">Aprovada</div><p>Avaliação de 0 a 10 sobre a recomendação da oficina, registro da experiência com o atendimento, assinatura e opção de comentários.</p></div>
+      <div class="type-card"><div class="tag" style="background:#fee2e2;color:#991b1b;">Reprovada</div><p>Informe o motivo da não aprovação (Preço, Prazo, Falta de Peças, Outros), registro da experiência, assinatura e comentários.</p></div>
+    </div>
+    <img src="assets/figuras/fig-022.png" class="module-img" alt="Confirmação da OS finalizada">
+    <div class="img-caption">Status na lista (Aprovado/Reprovado), botão Salvar e confirmação final 'OS Finalizada!'</div>
+  </div>
+
+  <!-- ========== 8. CONFIGURAÇÕES ========== -->
+  <div class="section" id="configuracoes">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 08 — Geral</div>
+      <h2>Configurações</h2>
+      <p>Como configurar o App MapCloud.</p>
+    </div>
+
+    <div class="sub-title">Vídeo Tutorial</div>
+    <button class="btn-video" onclick="openVideoModal('https://mapcloud.com.br/video_treinamento/configura%c3%a7%c3%b5es.mp4')">▶ Ver Vídeo</button>
+  </div>
+
+  <!-- ========== 9. LOGIN MOTORISTA ========== -->
+  <div class="section" id="login-motorista">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 09 — Set Canhoto</div>
+      <h2>Login Motorista <span class="badge-version">v1.6.2</span> <span class="badge-role">Motorista</span></h2>
+      <p>Como fazer login como motorista no App MapCloud.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>Como funciona o Login do Motorista?</h3>
+      <p>O login de motorista é realizado de forma diferente do acesso padrão. Na tela inicial do app, toque no botão <strong>"Sou motorista"</strong> na parte inferior. Você será redirecionado para a tela <strong>"Motorista — Selecione sua empresa"</strong>, onde deverá digitar o DNS da empresa e pesquisar. Após localizar a empresa, basta tocá-la para prosseguir.</p>
+    </div>
+
+    <img src="assets/figuras/fig-023.png" class="module-img" alt="Tela de seleção de empresa">
+    <div class="img-caption">Telas: busca por DNS da empresa e seleção</div>
+
+    <div class="steps-label">Passo a passo — 4 etapas</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Tocar em "Sou motorista"</h4><p>Na tela inicial do app, toque no botão "Sou motorista" localizado na parte inferior da tela.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Informar o DNS da Empresa</h4><p>Digite o nome/DNS da empresa no campo indicado e toque na lupa para pesquisar.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Selecionar a Empresa</h4><p>Após a busca, a empresa aparecerá listada abaixo — toque nela para prosseguir.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Informar CPF e Senha</h4><p>Informe seu CPF no campo Usuário e sua senha. A senha é definida pelo usuário no cadastro, podendo conter números, letras ou ambos.</p></div></div>
+    </div>
+
+    <img src="assets/figuras/fig-024.png" class="module-img" alt="Tela de login com CPF e senha">
+    <div class="img-caption">Tela de login: CPF (Usuário) e senha</div>
+
+    <div class="alert"><span class="icon">💡</span><span>O acesso de motorista é separado do acesso padrão. Sempre utilize o botão "Sou motorista" na tela inicial.</span></div>
+  </div>
+
+  <!-- ========== 10. MINHAS ENTREGAS ========== -->
+  <div class="section" id="minhas-entregas">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 10 — Set Canhoto</div>
+      <h2>Minhas Entregas <span class="badge-version">v1.6.3</span> <span class="badge-role">Motorista</span></h2>
+      <p>Como o motorista gerencia, inicia e finaliza suas entregas no App MapCloud.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>O que é Minhas Entregas?</h3>
+      <p>Tela exclusiva do perfil motorista onde são listadas as entregas disponíveis e em andamento. O motorista pode iniciar, finalizar com sucesso ou registrar a devolução de uma entrega. <strong>Só é permitido ter uma entrega iniciada por vez.</strong></p>
+    </div>
+
+    <div class="steps-label">Iniciando uma entrega — 4 etapas</div>
+
+    <img src="assets/figuras/fig-025.png" class="module-img" alt="4 passos para iniciar entrega">
+    <div class="img-caption">Passo a passo: selecionar, localizar, confirmar e verificar a entrega iniciada</div>
+
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar "Minhas Entregas"</h4><p>Acesse a opção "Minhas Entregas" na tela inicial do app.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Localizar a Entrega</h4><p>Busque por nº de rota, ID ou selecione na lista. Toque em "Iniciar Entrega".</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Confirmar Início</h4><p>Confirme o início da entrega. Atenção: só é possível ter uma entrega iniciada por vez.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Verificar Entrega Iniciada</h4><p>Confirme que a entrega foi iniciada. As informações devem ser exibidas com o status "Iniciada".</p></div></div>
+    </div>
+
+    <div class="alert"><span class="icon">💡</span><span>Atenção às entregas selecionadas e à quantidade de volumes na entrega!</span></div>
+
+    <div class="sub-title">Finalizar ou Devolver Entrega</div>
+    <div class="info-box">
+      Após iniciar a entrega, o sistema apresenta duas opções de encerramento: <strong>Finalizar</strong> — quando a entrega foi realizada com sucesso; e <strong>Devolução</strong> — quando a entrega não pôde ser concluída e o item será devolvido ao remetente.
+    </div>
+
+    <div class="types-grid">
+      <div class="type-card">
+        <div class="tag" style="background:#dcfce7;color:#166534;">✔ Finalizar Entrega</div>
+        <p>Preencha: nome do recebedor, foto do canhoto, foto da identidade (opcional), CTE, local de entrega e assinatura. O botão "Finalizar Entrega" é liberado após todos os campos obrigatórios.</p>
+      </div>
+      <div class="type-card">
+        <div class="tag" style="background:#fee2e2;color:#991b1b;">↩ Registrar Devolução</div>
+        <p>Todos os campos são obrigatórios: motivo da devolução, foto comprobatória, localização e assinatura. O botão "Finalizar Devolução" é liberado após o preenchimento completo.</p>
+      </div>
+    </div>
+
+    <img src="assets/figuras/fig-026.png" class="module-img" alt="Formulário de finalizar entrega">
+    <div class="img-caption">Formulário de finalização: campos e resumo de documentos</div>
+
+    <img src="assets/figuras/fig-027.png" class="module-img" alt="Formulário de devolução">
+    <div class="img-caption">Formulário de devolução: motivo, foto, assinatura e resumo</div>
+  </div>
+
+  <!-- ========== 11. CHECKING / CHECKOUT ========== -->
+  <div class="section" id="checking-checkout">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 11 — Set Canhoto</div>
+      <h2>Checking / Checkout <span class="badge-version">v1.6.3</span> <span class="badge-role">Motorista</span></h2>
+      <p>Como o motorista registra entrada e saída da transportadora pelo App MapCloud.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>O que é Checking / Checkout?</h3>
+      <p>Sistema que permite ao gestor acompanhar em tempo real a disponibilidade dos motoristas, indicando quem está na empresa e quem está em rota de entrega. O controle é feito por escaneamento de QR Code disponibilizado pelo gestor na área de expedição ou balcão.</p>
+    </div>
+
+    <img src="assets/figuras/fig-028.png" class="module-img" alt="Telas de Checking e Checkout">
+    <div class="img-caption">Status Saída (laranja) e Entrada (verde) exibidos no botão Checking | Checkout</div>
+
+    <div class="sub-title">Como funciona</div>
+    <div class="types-grid">
+      <div class="type-card">
+        <div class="tag" style="background:#dcfce7;color:#166534;">✔ Checking (Entrada)</div>
+        <p>Ao chegar à transportadora, o motorista escaneia o QR Code de entrada. O status é alterado de <strong>Saída</strong> para <strong>Entrada</strong>, indicando disponibilidade para receber entregas.</p>
+      </div>
+      <div class="type-card">
+        <div class="tag" style="background:#fef9c3;color:#854d0e;">↗ Checkout (Saída)</div>
+        <p>Antes de sair para as entregas, o motorista escaneia o QR Code de saída. O status é alterado de <strong>Entrada</strong> para <strong>Saída</strong>, indicando que está em rota.</p>
+      </div>
+    </div>
+
+    <div class="steps-label">Passo a passo — 2 etapas</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Acessar Checking / Checkout</h4><p>Na tela inicial do app, toque em "Checking | Checkout". O status atual do motorista é exibido ao lado do botão (Entrada ou Saída).</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Escanear o QR Code</h4><p>Escaneie o QR Code disponibilizado pelo gestor na área de expedição ou balcão. O status será atualizado automaticamente.</p></div></div>
+    </div>
+
+    <div class="alert"><span class="icon">💡</span><span>O QR Code de Checking (entrada) e o de Checkout (saída) são diferentes. Certifique-se de escanear o correto conforme a situação.</span></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SET TRANSPORTE
+  ════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Dashboard -->
+  <div class="section" id="st-dashboard">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 12 — Set Transporte</div>
+      <h2>Dashboard Principal <span class="badge-role">Motorista</span></h2>
+      <p>Tela inicial do motorista, com identificação do usuário, status de rastreamento e atalhos para os módulos disponíveis.</p>
+    </div>
+    <div class="sub-title">Tela inicial</div>
+    <img class="module-img" src="assets/figuras/fig-029.png" alt="Dashboard atualizado do motorista no Set Transporte">
+    <div class="img-caption">O Dashboard é o ponto inicial para acessar as operações do motorista</div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><h4>Entrega</h4><p>Permite consultar e registrar entregas.</p></div>
+      <div class="step-card"><div class="step-num">2</div><h4>Meus Romaneios</h4><p>Acessa os romaneios atribuídos, mostra a ordem das notas e permite continuar a rota.</p></div>
+      <div class="step-card"><div class="step-num">3</div><h4>Entregas Realizadas</h4><p>Apresenta as entregas já registradas no aplicativo.</p></div>
+      <div class="step-card"><div class="step-num">4</div><h4>Coletas</h4><p>Permite acessar as operações de coleta.</p></div>
+      <div class="step-card"><div class="step-num">5</div><h4>Abastecimento</h4><p>Permite consultar e registrar abastecimentos realizados nos veículos.</p></div>
+      <div class="step-card"><div class="step-num">6</div><h4>Manutenção</h4><p>Permite consultar e registrar manutenções realizadas nos veículos.</p></div>
+      <div class="step-card"><div class="step-num">7</div><h4>Pneu</h4><p>Permite consultar e registrar serviços relacionados aos pneus.</p></div>
+      <div class="step-card"><div class="step-num">8</div><h4>Envio</h4><p>Permite acompanhar informações pendentes e registros já enviados.</p></div>
+      <div class="step-card"><div class="step-num">9</div><h4>Configurações</h4><p>Permite acessar opções de configuração da conta e do aplicativo.</p></div>
+    </div>
+    <div class="info-box"><strong>Meus Romaneios:</strong> o procedimento completo de execução da rota está detalhado na seção própria do menu.</div>
+  </div>
+
+
+  <!-- Meus Romaneios -->
+  <div class="section" id="st-romaneios">
+    <div class="section-header"><div class="section-eyebrow">Módulo 13 — Set Transporte</div><h2>Meus Romaneios <span class="badge-role">Motorista</span></h2><p>Como consultar os romaneios atribuídos, seguir a ordem da rota e registrar cada entrega.</p></div>
+    <div class="flow-line"><strong>Dashboard</strong> → Meus Romaneios → selecionar romaneio → conferir notas → Continuar rota → Realizar entrega → Confirmar → próxima nota.</div>
+    <div class="sub-title">Lista de romaneios</div>
+    <img class="module-img" src="assets/figuras/fig-030.png" alt="Lista de romaneios disponíveis para o motorista">
+    <div class="img-caption">Cada card resume o número, status, placa, progresso e data do romaneio</div>
+    <p>Toque no romaneio desejado. Os status exibidos podem incluir <strong>Em trânsito</strong> e <strong>Pendente</strong>.</p>
+    <div class="sub-title">Notas e ordem da rota</div>
+    <img class="module-img" src="assets/figuras/fig-031.png" alt="Detalhes do romaneio com notas organizadas na ordem da rota">
+    <div class="img-caption">A próxima entrega é destacada em laranja</div>
+    <p>Confira o total de notas, quantidades entregue e restante, além de distância e duração quando disponíveis. Selecione <strong>Continuar rota</strong> para acompanhar a próxima parada.</p>
+    <div class="sub-title">Acompanhamento da rota</div>
+    <img class="module-img" src="assets/figuras/fig-032.png" alt="Mapa de acompanhamento da rota e ações da próxima parada">
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Realizar entrega</div><p>Registra a entrega da NF-e indicada ao chegar ao local.</p></div>
+      <div class="type-card"><div class="tag">Recalcular rota atual</div><p>Solicita um novo cálculo da rota atual.</p></div>
+      <div class="type-card"><div class="tag">Abrir mapa externo</div><p>Abre a navegação em um aplicativo de mapas disponível no aparelho.</p></div>
+    </div>
+    <div class="sub-title">Registrar entrega — Chave NF-e/CT-e</div>
+    <img class="module-img" src="assets/figuras/fig-033.png" alt="Identificação da entrega por chave fiscal com dados parcialmente censurados">
+    <img class="module-img" src="assets/figuras/fig-034.png" alt="Continuação do formulário de registro da entrega">
+    <p>Digite ou escaneie a chave. Após localizar a entrega, selecione a ocorrência e preencha os dados aplicáveis. A tela pode apresentar NF-e, CNPJ do emissor, dados opcionais do recebedor, fotos, assinatura opcional, localização, observações, <strong>Abrir no Maps</strong> e <strong>Confirmar</strong>. Respeite as indicações de campos opcionais da própria interface.</p>
+    <div class="sub-title">Registrar entrega — Etiqueta</div>
+    <img class="module-img" src="assets/figuras/fig-035.png" alt="Identificação da entrega por etiqueta com dado do recebedor censurado">
+    <img class="module-img" src="assets/figuras/fig-036.png" alt="Continuação do formulário de entrega por etiqueta">
+    <p>Na aba <strong>Etiqueta</strong>, digite ou escaneie o código e adicione a etiqueta. Depois, selecione a ocorrência, preencha os dados aplicáveis, adicione fotos e assinatura quando aplicável, confira a localização, informe observações se necessário e confirme.</p>
+    <div class="info-box"><strong>Duas alternativas:</strong> Chave NF-e/CT-e e Etiqueta são formas diferentes de identificar a entrega dentro da mesma tela Registrar Entrega.</div>
+    <div class="sub-title">Continuando o romaneio</div>
+    <img class="module-img" src="assets/figuras/fig-037.png" alt="Romaneio após uma entrega concluída">
+    <p>Depois da confirmação, o contador de entregues aumenta, o de restantes diminui e a próxima nota pendente passa a ser destacada. Repita o fluxo até concluir todas as notas.</p>
+    <div class="info-box"><strong>Conclusão:</strong> quando todas as notas forem concluídas, o romaneio é finalizado e deixa de aparecer entre os romaneios ativos ou disponíveis.</div>
+  </div>
+
+  <!-- Entregas -->
+  <div class="section" id="st-entregas">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 14 — Set Transporte</div>
+      <h2>Entregas</h2>
+      <p>Registro e realização das entregas do romaneio. Na tela <strong>Registrar Entrega</strong>, o motorista escolhe <strong>uma</strong> das duas formas de identificar a entrega: <strong>Chave NF-e/CT-e</strong> ou <strong>Etiqueta</strong>. As duas alternativas executam a mesma ação e levam ao mesmo processo posterior.</p>
+    </div>
+
+    <div class="sub-title">Acessar Entregas</div>
+    <p>Abra <strong>Entregas</strong> para visualizar os registros e acessar a tela <strong>Registrar Entrega</strong>. A lista também oferece filtros e busca por chave NF-e.</p>
+        <img class="module-img" src="assets/figuras/fig-038.png" alt="">
+    <div class="img-caption">Lista de entregas com filtros e busca por chave NF-e</div>
+
+    <div class="sub-title">Escolher a forma de identificação</div>
+    <p>Ao abrir <strong>Registrar Entrega</strong>, escolha apenas uma das alternativas abaixo. Não é necessário realizar as duas.</p>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Opção A — Chave NF-e/CT-e</div><p>Digite a chave ou utilize <strong>Escanear Código de Barras</strong>.</p></div>
+      <div class="type-card"><div class="tag">Opção B — Etiqueta</div><p>Digite o código da etiqueta ou utilize a opção de leitura.</p></div>
+    </div>
+    <div class="flow-line">Registrar Entrega → escolher <strong>Chave NF-e/CT-e</strong> <em>ou</em> <strong>Etiqueta</strong> → entrega localizada → preencher a realização da entrega.</div>
+
+    <div class="sub-title">A) Registrar entrega por Nota Fiscal</div>
+    <img class="module-img" src="assets/figuras/fig-039.png" alt="Registrar Entrega por Chave NF-e ou CT-e com dados fiscais censurados">
+    <div class="img-caption">Chave NF-e/CT-e selecionada e entrega localizada</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar Chave NF-e/CT-e</h4><p>Na tela <strong>Registrar Entrega</strong>, mantenha a opção <strong>Chave NF-e/CT-e</strong> selecionada.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Informar a chave</h4><p>Digite a chave no campo ou selecione <strong>Escanear Código de Barras</strong>.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Conferir a identificação</h4><p>A tela valida os <strong>44/44 dígitos</strong> e apresenta <strong>Entrega localizada</strong>, além dos dados de NF-e e CNPJ do emissor.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Prosseguir</h4><p>Selecione a ocorrência e continue para o processo comum de realização da entrega.</p></div></div>
+    </div>
+    <div class="flow-line">Registrar Entrega → Chave NF-e/CT-e → digitar ou escanear a chave → Entrega localizada → realizar entrega.</div>
+
+    <div class="sub-title">B) Registrar entrega por Etiqueta</div>
+        <img class="module-img" src="assets/figuras/fig-040.png" alt="">
+    <div class="img-caption">Registrar Entrega por Etiqueta — opção selecionada e código identificado</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar Etiqueta</h4><p>Na tela <strong>Registrar Entrega</strong>, selecione a opção <strong>Etiqueta</strong>.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Informar a etiqueta</h4><p>Digite o código no campo indicado ou utilize o botão de leitura. Ao selecionar a leitura, a câmera do aparelho é aberta.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Conferir a identificação</h4><p>Quando o código é reconhecido, ele aparece na lista de etiquetas adicionadas e a entrega correspondente fica identificada.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Prosseguir</h4><p>Selecione a ocorrência e continue para o mesmo processo comum de realização da entrega.</p></div></div>
+    </div>
+    <div class="flow-line">Registrar Entrega → Etiqueta → digitar ou ler o código → entrega identificada → realizar entrega.</div>
+
+    <div class="info-box"><strong>Escolha uma das opções:</strong> Chave NF-e/CT-e e Etiqueta são maneiras alternativas de localizar a mesma entrega. Uma não é continuação da outra; após a identificação, ambas levam ao fluxo comum abaixo.</div>
+
+    <div class="sub-title">C) Realização da Entrega</div>
+    <p>Depois que a entrega for localizada pela Nota Fiscal ou pela Etiqueta, o processo posterior é o mesmo. Preencha somente os campos e comprovantes solicitados na tela.</p>
+    <img class="module-img" src="assets/figuras/fig-041.png" alt="">
+    <div class="img-caption">Ocorrência selecionada, dados do recebedor e fotos solicitadas</div>
+    <img class="module-img" src="assets/figuras/fig-042.png" alt="">
+    <div class="img-caption">Continuação do registro com fotos, assinatura e observações</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar a ocorrência</h4><p>Escolha na lista a ocorrência que corresponde ao resultado da entrega.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Informar o recebedor</h4><p>Preencha o nome do recebedor. O campo de CPF/CNPJ aparece como opcional na tela.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Registrar as fotos solicitadas</h4><p>Utilize os espaços apresentados para fotografar o documento e o produto quando esses comprovantes forem exigidos.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Coletar a assinatura</h4><p>Selecione <strong>Coletar Assinatura</strong> para abrir a tela em que o destinatário assina.</p></div></div>
+      <div class="detail-step"><div class="num">5</div><div class="content"><h4>Confirmar a entrega</h4><p>Revise os dados e utilize <strong>Confirmar Entrega</strong> quando os requisitos apresentados estiverem atendidos.</p></div></div>
+    </div>
+
+
+    <div class="sub-title">Assinatura Digital</div>
+        <img class="module-img" src="assets/figuras/fig-043.png" alt="">
+    <div class="img-caption">Tela para coletar e confirmar a assinatura do destinatário</div>
+    <p>Na tela de assinatura, o destinatário assina na área indicada. Utilize <strong>Limpar</strong> se for necessário refazer ou <strong>Confirmar</strong> para retornar ao registro da entrega.</p>
+  </div>
+
+  <!-- Coletas -->
+  <div class="section" id="st-coletas">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 15 — Set Transporte</div>
+      <h2>Coletas</h2>
+      <p>Registro de coletas com leitura de etiqueta ou código, câmera, assinatura do remetente e impressão de etiqueta via Bluetooth.</p>
+    </div>
+
+    <div class="sub-title">Lista de Coletas</div>
+        <img class="module-img" src="assets/figuras/fig-044.png" alt="">
+    <div class="img-caption">Lista de coletas disponíveis para o motorista</div>
+
+    <div class="steps-label">Fluxo para registrar uma coleta</div>
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Selecionar a coleta</h4><p>Toque no card da coleta na lista.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Informar o código/etiqueta</h4><p>Digite ou escaneie o código do volume coletado.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Tirar foto(s) da carga</h4><p>Registre a situação da carga fotograficamente.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Capturar assinatura</h4><p>Assinatura do remetente (quando exigido).</p></div></div>
+      <div class="detail-step"><div class="num">5</div><div class="content"><h4>Imprimir etiqueta (opcional)</h4><p>Imprime via impressora Bluetooth configurada.</p></div></div>
+      <div class="detail-step"><div class="num">6</div><div class="content"><h4>Confirmar coleta</h4><p>Finaliza o registro da coleta.</p></div></div>
+    </div>
+
+    <div class="sub-title">Detalhes de uma Coleta</div>
+        <img class="module-img" src="assets/figuras/fig-045.png" alt="">
+    <div class="img-caption">Detalhes da Coleta — dados do remetente e botão Iniciar Coleta</div>
+    <img class="module-img" src="assets/figuras/fig-046.png" alt="">
+    <div class="img-caption">Realizar Coleta — aba Chave NF-e: escanear ou digitar a chave</div>
+    <img class="module-img" src="assets/figuras/fig-047.png" alt="">
+    <div class="img-caption">Realizar Coleta — fotos exigidas e assinatura do remetente</div>
+    <img class="module-img" src="assets/figuras/fig-048.png" alt="">
+    <div class="img-caption">Painel de ações de uma coleta selecionada</div>
+
+    <div class="sub-title">Impressão de Etiqueta</div>
+    <div class="img-placeholder">
+      <div class="ph-icon">📸</div>
+      <div class="ph-title">PRINT NECESSÁRIO — Modal de Impressão</div>
+      <div class="ph-desc">Capturar o modal de impressão de etiqueta (ImprimirEtiquetaModal) mostrando a prévia da etiqueta e os botões de imprimir.</div>
+    </div>
+    <div class="img-caption">Modal de impressão de etiqueta via Bluetooth</div>
+  </div>
+
+
+  <!-- Configurações -->
+
+  <!-- Abastecimento -->
+  <div class="section" id="st-abastecimento">
+    <div class="section-header"><div class="section-eyebrow">Módulo 16 — Set Transporte</div><h2>Abastecimento <span class="badge-role">Motorista</span></h2><p>Consulta e registro dos abastecimentos realizados nos veículos.</p></div>
+    <div class="sub-title">Abastecimentos registrados</div>
+    <img class="module-img" src="assets/figuras/fig-049.png" alt="Lista de abastecimentos registrados">
+    <p>Os cards resumem informações como veículo, placa, data, litros e valor. Use <strong>Novo Abastecimento</strong> para iniciar um cadastro.</p>
+    <div class="sub-title">Novo abastecimento</div>
+    <img class="module-img" src="assets/figuras/fig-050.png" alt="Início do formulário de novo abastecimento">
+    <img class="module-img" src="assets/figuras/fig-051.png" alt="Continuação do formulário e registros fotográficos do abastecimento">
+    <div class="info-box">As duas imagens acima são partes do <strong>mesmo formulário</strong>; role a tela para acessar os demais campos.</div>
+    <div class="fields-grid">
+      <div class="field-item"><div class="label">Obrigatórios</div><div class="desc">Unidade, Veículo, Litros e Valor Total.</div></div>
+      <div class="field-item"><div class="label">Demais dados</div><div class="desc">KM Odômetro, Valor/Litro, Tipo de Combustível, Posto, Nota Fiscal e Observações.</div></div>
+      <div class="field-item"><div class="label">Combustíveis</div><div class="desc">Diesel S10, Diesel S500, Gasolina, Etanol e Arla 32.</div></div>
+      <div class="field-item"><div class="label">Fotos</div><div class="desc">Foto Comprovante; Foto Bomba*; Foto Painel (odômetro)*. A interface apresenta 0/3.</div></div>
+    </div>
+    <p>Selecione unidade e veículo, informe os dados disponíveis e registre as fotos. <strong>Foto Comprovante</strong> não aparece individualmente marcada como obrigatória. O botão Confirmar pode permanecer desabilitado até que os requisitos indicados pela interface sejam atendidos.</p>
+    <div class="sub-title">Abastecimento registrado</div>
+    <img class="module-img" src="assets/figuras/fig-052.png" alt="Novo abastecimento registrado na lista">
+    <p>Após selecionar <strong>Confirmar</strong>, o novo abastecimento passa a aparecer na lista. Os valores do screenshot são apenas exemplos.</p>
+    <div class="flow-line">Abastecimento → Novo Abastecimento → selecionar unidade e veículo → informar os dados → selecionar combustível → adicionar fotos → Confirmar → registro na lista.</div>
+  </div>
+
+
+  <!-- Manutenção -->
+  <div class="section" id="st-manutencao">
+    <div class="section-header"><div class="section-eyebrow">Módulo 17 — Set Transporte</div><h2>Manutenção <span class="badge-role">Motorista</span></h2><p>Consulta e registro de manutenções realizadas nos veículos.</p></div>
+    <div class="sub-title">Lista de manutenções</div>
+    <img class="module-img" src="assets/figuras/fig-053.png" alt="Lista de manutenções do motorista">
+    <p>A mensagem <strong>Nenhuma manutenção encontrada</strong> representa somente uma lista ainda vazia. Selecione <strong>Nova manutenção</strong> para registrar um serviço.</p>
+    <div class="sub-title">Nova manutenção</div>
+    <img class="module-img" src="assets/figuras/fig-054.png" alt="Início do cadastro de nova manutenção">
+    <img class="module-img" src="assets/figuras/fig-055.png" alt="Continuação do cadastro de nova manutenção">
+    <div class="info-box">As duas imagens são partes do mesmo formulário. Os campos obrigatórios marcados com * são <strong>Unidade, Veículo, Tipo e Descrição</strong>.</div>
+    <p>O tipo pode ser <strong>Preventiva, Corretiva, Revisão, Troca de Óleo</strong> ou <strong>Outros</strong>. Também podem ser informados Custo, KM realizado, Data realizada, Data prevista, Responsável, Oficina, Fotos e Observações, sem atribuir obrigatoriedade aos campos não marcados.</p>
+    <div class="sub-title">Manutenção registrada</div>
+    <img class="module-img" src="assets/figuras/fig-056.png" alt="Manutenção registrada na lista">
+    <p>Após selecionar <strong>Confirmar</strong>, o registro aparece na lista com os dados informados, como veículo, data, tipo, descrição, quilometragem e custo.</p>
+    <div class="flow-line">Manutenção → Nova manutenção → selecionar unidade e veículo → selecionar tipo → informar os dados → Confirmar → registro na lista.</div>
+  </div>
+
+
+  <!-- Pneu -->
+  <div class="section" id="st-pneu">
+    <div class="section-header"><div class="section-eyebrow">Módulo 18 — Set Transporte</div><h2>Pneu <span class="badge-role">Motorista</span></h2><p>Consulta e registro de serviços e manutenções relacionados aos pneus dos veículos.</p></div>
+    <div class="sub-title">Lista de registros</div>
+    <img class="module-img" src="assets/figuras/fig-057.png" alt="Lista de manutenções de pneu">
+    <p><strong>Nenhum pneu encontrado</strong> indica apenas que a lista está vazia naquele momento. Use <strong>Novo pneu</strong> para cadastrar um serviço.</p>
+    <div class="sub-title">Nova manutenção de pneu</div>
+    <img class="module-img" src="assets/figuras/fig-058.png" alt="Início do cadastro de manutenção de pneu">
+    <img class="module-img" src="assets/figuras/fig-059.png" alt="Continuação do cadastro de manutenção de pneu">
+    <div class="info-box">As imagens mostram o mesmo formulário. Os campos obrigatórios são <strong>Unidade, Veículo e Descrição</strong>.</div>
+    <p>Também podem ser informados Custo, KM realizado, Data realizada, Data prevista, Responsável, Oficina, Fotos e Observações. Diferentemente de Manutenção, o formulário de Pneu não apresenta o seletor Tipo nos screenshots; descreva o serviço realizado no campo Descrição.</p>
+    <div class="sub-title">Registro concluído</div>
+    <img class="module-img" src="assets/figuras/fig-060.png" alt="Manutenção de pneu registrada">
+    <p>Selecione <strong>Confirmar</strong> para concluir. O registro passa a aparecer na lista com os dados informados; os textos do screenshot são apenas exemplos.</p>
+    <div class="flow-line">Pneu → Novo pneu → selecionar unidade e veículo → informar os dados → Confirmar → registro na lista.</div>
+  </div>
+
+
+  <!-- Envio -->
+  <div class="section" id="st-envio">
+    <div class="section-header"><div class="section-eyebrow">Módulo 19 — Set Transporte</div><h2>Envio <span class="badge-role">Motorista</span></h2><p>Acompanhamento das operações salvas no aparelho, pendentes de transmissão e já enviadas.</p></div>
+    <div class="flow-line">Entrega/coleta finalizada → sem conexão → salva no aparelho → Aguardando envio → Enviar agora → conexão disponível → Enviados.</div>
+    <div class="sub-title">Sem operações pendentes</div>
+    <img class="module-img" src="assets/figuras/fig-061.png" alt="Área de envio sem registros pendentes">
+    <p>Com <strong>Aguardando envio: 0</strong> e <strong>Enviados: 2</strong>, o botão <strong>Enviar agora</strong> permanece desabilitado porque não há informação pendente para transmitir.</p>
+    <div class="sub-title">Histórico de enviados</div>
+    <img class="module-img" src="assets/figuras/fig-062.png" alt="Histórico de informações enviadas com chaves fiscais censuradas">
+    <p>A aba de enviados funciona como histórico visual, com identificação, data/hora e status <strong>✓ Enviado</strong>.</p>
+    <div class="sub-title">Falha de conexão</div>
+    <img class="module-img" src="assets/figuras/fig-063.png" alt="Registro aguardando envio após falha de conexão">
+    <p>A operação continua salva no aparelho: <strong>Aguardando envio: 1</strong>, <strong>Enviados: 2</strong>, status <strong>Falha no envio · aguardando nova tentativa</strong>, erro de rede e número da tentativa. O botão <strong>Enviar agora</strong> fica habilitado.</p>
+    <div class="sub-title">Enviar agora ainda sem internet</div>
+    <img class="module-img" src="assets/figuras/fig-064.png" alt="Tentativa de envio sem conexão">
+    <div class="alert"><span class="icon">⚠️</span><span>O aplicativo informa exatamente: <strong>Sem internet</strong> e <strong>Conecte-se para enviar.</strong> A operação continua aguardando envio.</span></div>
+    <div class="sub-title">Transmissão concluída</div>
+    <img class="module-img" src="assets/figuras/fig-065.png" alt="Registro enviado com sucesso">
+    <div class="types-grid"><div class="type-card"><div class="tag">Antes</div><p>Aguardando envio: 1<br>Enviados: 2</p></div><div class="type-card"><div class="tag">Depois</div><p>Aguardando envio: 0<br>Enviados: 3<br>✓ Enviado</p></div></div>
+    <div class="info-box"><strong>Importante:</strong> uma falha de conexão não apaga a operação. Ela permanece visível no aparelho até a transmissão ser concluída.</div>
+  </div>
+
+
+  <div class="section" id="st-configuracoes">
+    <div class="section-header"><div class="section-eyebrow">Módulo 20 — Set Transporte</div><h2>Configurações — Alterar senha <span class="badge-role">Motorista</span></h2><p>Alteração da senha utilizada pelo motorista para acessar o aplicativo.</p></div>
+    <div class="sub-title">Acessando Alterar senha</div>
+    <img class="module-img" src="assets/figuras/fig-066.png" alt="Configurações do aplicativo do motorista">
+    <p>No Dashboard, selecione <strong>Configurações</strong>. Na área <strong>Segurança</strong>, toque em <strong>Alterar senha</strong>, identificada pela orientação “Atualize a senha usada para acessar o aplicativo”. A área de impressora Bluetooth aparece na tela, mas não faz parte deste procedimento.</p>
+    <div class="sub-title">Preenchimento e alteração</div>
+    <img class="module-img" src="assets/figuras/fig-067.png" alt="Tela para alteração da senha do motorista">
+    <div class="detail-steps">
+      <div class="detail-step"><div class="num">1</div><div class="content"><h4>Senha atual</h4><p>Informe a senha utilizada atualmente.</p></div></div>
+      <div class="detail-step"><div class="num">2</div><div class="content"><h4>Nova senha</h4><p>Informe a nova senha, com <strong>8 a 44 caracteres</strong>.</p></div></div>
+      <div class="detail-step"><div class="num">3</div><div class="content"><h4>Confirmar nova senha</h4><p>Repita a nova senha para confirmar o valor.</p></div></div>
+      <div class="detail-step"><div class="num">4</div><div class="content"><h4>Alterar senha</h4><p>Selecione o botão para solicitar a alteração.</p></div></div>
+    </div>
+    <p>O ícone de olho permite visualizar ou ocultar o conteúdo digitado nos três campos.</p>
+    <div class="flow-line">Dashboard → Configurações → Segurança → Alterar senha → informar senha atual → informar nova senha → confirmar nova senha → selecionar Alterar senha.</div>
+    <div class="alert"><span class="icon">⚠️</span><span><strong>A nova senha deve possuir entre 8 e 44 caracteres e a alteração exige conexão com a internet.</strong> A solicitação não é descrita como uma operação salva para envio posterior.</span></div>
+  </div>
+
+  <div class="section" id="st-balcao-romaneio">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 21 — Set Transporte</div>
+      <h2>Romaneio <span class="badge-role">Balcão</span></h2>
+      <p>Consulta, criação e gerenciamento dos romaneios no perfil Balcão, incluindo documentos, rota, status e regras para conclusão.</p>
+    </div>
+
+    <div class="sub-title">Acesso pelo Dashboard</div>
+    <img class="module-img" src="assets/figuras/fig-068.png" alt="Dashboard do perfil Balcão com a opção Romaneio">
+    <p>No Dashboard do perfil <strong>Balcão</strong>, selecione o cartão <strong>Romaneio</strong>. Essa opção abre o controle usado para consultar, criar e gerenciar os romaneios.</p>
+
+    <div class="sub-title">Consulta e filtros</div>
+    <img class="module-img" src="assets/figuras/fig-069.png" alt="Lista de romaneios com busca, filtros e dados identificáveis censurados">
+    <p>A busca localiza registros por <strong>ID, placa ou motorista</strong>. Para restringir a listagem, utilize os filtros <strong>Todos</strong>, <strong>Pendente</strong>, <strong>Em trânsito</strong>, <strong>Concluído</strong> ou <strong>Cancelada</strong>.</p>
+    <p>Cada cartão apresenta ID, status, tipo, motorista, veículo, rota, data/hora e quantidade de notas. As cores ajudam a reconhecer o status rapidamente. Selecione <strong>Ver Detalhe</strong> para abrir o registro ou <strong>Novo Romaneio</strong> para iniciar um cadastro.</p>
+
+    <div class="sub-title">Detalhes do romaneio</div>
+    <img class="module-img" src="assets/figuras/fig-070.png" alt="Detalhes de um romaneio com identificadores censurados">
+    <p>A tela de detalhes reúne o <strong>status</strong>, valor do frete, tipo, motorista, veículo, ajudante, pallets, previsão de entrega, saída e data/hora de criação.</p>
+    <p>Na área <strong>Rota</strong>, são exibidos distância, tempo estimado e última atualização. O botão <strong>Ver / Editar Rota</strong> abre o trajeto. A área <strong>Notas</strong> relaciona os documentos e disponibiliza a impressão quando essa ação estiver disponível.</p>
+    <p>O ícone de edição permite alterar o cadastro. Na parte inferior, o operador pode <strong>Trocar Status</strong> ou <strong>Cancelar</strong> o romaneio, respeitando as regras do sistema.</p>
+
+    <div class="sub-title">Troca de status</div>
+    <img class="module-img" src="assets/figuras/fig-071.png" alt="Modal Trocar status com dados identificáveis censurados">
+    <p>Ao selecionar <strong>Trocar Status</strong>, o aplicativo apresenta as opções <strong>Pendente</strong>, <strong>Em trânsito</strong>, <strong>Concluído</strong> e <strong>Cancelada</strong>. A alteração só é efetivada quando atende às validações do sistema.</p>
+
+    <div class="sub-title">Criação de um novo romaneio</div>
+    <img class="module-img" src="assets/figuras/fig-072.png" alt="Formulário Novo Romaneio">
+    <p>Em <strong>Novo Romaneio</strong>, preencha os campos disponíveis:</p>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Obrigatórios *</div><p>Tipo do Romaneio<br>Unidade de Origem<br>Motorista</p></div>
+      <div class="type-card"><div class="tag">Demais campos</div><p>Transportadora<br>Veículo (placa)<br>Frete (R$)<br>Qtd. Pallets</p></div>
+    </div>
+    <p>Em <strong>Notas</strong>, informe a <strong>Chave NF-e/CT-e</strong> ou o <strong>número da NF-e</strong>. Também é possível usar o botão de câmera/leitor e selecionar <strong>Adicionar documento</strong> para incluir mais notas.</p>
+    <p>Na pergunta <strong>“Deseja criar uma rota para este romaneio?”</strong>, escolha <strong>Sim</strong> ou <strong>Não</strong> e prossiga. Somente os campos marcados com asterisco são obrigatórios.</p>
+
+    <div class="sub-title">Regra para conclusão</div>
+    <img class="module-img" src="assets/figuras/fig-073.png" alt="Mensagem que impede a conclusão enquanto houver notas incompletas">
+    <div class="alert"><span class="icon">⚠️</span><span>Ao tentar selecionar <strong>Concluído</strong> com notas ainda não finalizadas, o aplicativo bloqueia a alteração e informa exatamente: <strong>“Erro — O romaneio so pode ser concluído depois de todas as notas.”</strong> Finalize todas as notas antes de tentar concluir novamente.</span></div>
+
+    <div class="sub-title">Alteração válida</div>
+    <img class="module-img" src="assets/figuras/fig-074.png" alt="Romaneio atualizado de Pendente para Em trânsito com identificadores censurados">
+    <p>Quando a alteração é válida, o novo estado passa a aparecer nos detalhes. No exemplo, o romaneio muda de <strong>Pendente</strong> para <strong>Em trânsito</strong>.</p>
+
+    <div class="sub-title">Fluxos resumidos</div>
+    <div class="flow-line"><strong>Consulta:</strong> Dashboard Balcão → Romaneio → buscar ou filtrar → Ver Detalhe → consultar informações, rota e notas → editar, trocar status ou cancelar.</div>
+    <div class="flow-line"><strong>Criação:</strong> Romaneio → Novo Romaneio → preencher campos → adicionar documentos → definir se haverá rota → prosseguir.</div>
+    <div class="flow-line"><strong>Status:</strong> Detalhes → Trocar Status → selecionar novo estado → validação do sistema → status atualizado.</div>
+    <div class="flow-line"><strong>Bloqueio de conclusão:</strong> selecionar Concluído com notas incompletas → mensagem de erro → finalizar todas as notas → repetir a alteração.</div>
+  </div>
+
+  <div class="section" id="st-balcao-mdfe">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 22 — Set Transporte</div>
+      <h2>Emissão de MDF-e <span class="badge-role">Balcão</span></h2>
+      <p>Emissão do MDF-e utilizando um romaneio disponível ou selecionando diretamente as NF-e que farão parte da operação.</p>
+    </div>
+
+    <div class="sub-title">Acesso pelo Dashboard</div>
+    <img class="module-img" src="assets/figuras/fig-075.png" alt="Dashboard do perfil Balcão com a opção Emissão MDF-e">
+    <p>No Dashboard do perfil <strong>Balcão</strong>, selecione <strong>Emissão MDF-e</strong>. Essa opção abre o processo de emissão e direciona para a tela com os romaneios disponíveis.</p>
+
+    <div class="sub-title">Tela inicial e formas de emissão</div>
+    <img class="module-img" src="assets/figuras/fig-076.png" alt="Tela inicial da emissão de MDF-e com dados individuais censurados">
+    <p>A tela inicial possui um campo de busca e apresenta os romaneios que podem ser utilizados. Os cartões podem mostrar número do romaneio, rota, motorista, veículo, data/hora, quantidade de notas e disponibilidade.</p>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Caminho A — Romaneio</div><p>Localize e selecione um romaneio já preparado. As informações vinculadas a ele são aproveitadas e o aplicativo segue para a conferência da emissão.</p></div>
+      <div class="type-card"><div class="tag">Caminho B — NF-e</div><p>Selecione <strong>Emitir diretamente por NF-e</strong>, com a orientação “Selecione as notas, o motorista e o veículo”, para iniciar sem escolher um romaneio.</p></div>
+    </div>
+
+    <div class="sub-title">Emissão direta por NF-e</div>
+    <img class="module-img" src="assets/figuras/fig-077.png" alt="Lista de NF-e disponíveis com chaves parcialmente censuradas">
+    <p>Na tela <strong>MDF-e por NF-e</strong>, utilize a busca ou o recurso de câmera/leitura para localizar os documentos. Cada registro pode apresentar número da NF-e, destinatário, município/UF, chave e valor.</p>
+    <p>No início, o contador indica <strong>0 NF-e selecionadas</strong> e o valor correspondente. As chaves exibidas nesta documentação foram parcialmente censuradas para proteger os dados fiscais reais.</p>
+
+    <div class="sub-title">Seleção das informações</div>
+    <img class="module-img" src="assets/figuras/fig-078.png" alt="Três NF-e selecionadas e chaves parcialmente censuradas">
+    <p>Selecione uma ou mais NF-e. Os cartões escolhidos mudam visualmente, e a parte superior atualiza a <strong>quantidade de NF-e selecionadas</strong> e o <strong>valor total</strong>.</p>
+    <p>Depois, selecione <strong>Unidade</strong>, <strong>Motorista</strong> e <strong>Veículo</strong>. No exemplo, há três NF-e e todos os dados necessários já foram definidos. Toque em <strong>Conferir emissão</strong> para prosseguir.</p>
+
+    <div class="sub-title">Conferência do MDF-e</div>
+    <div class="info-box"><strong>Atenção:</strong> a própria interface identifica a operação como <strong>Emissão por NF-e</strong> e destaca <strong>Ambiente de produção</strong>. Revise cuidadosamente as informações antes de emitir.</div>
+    <img class="module-img" src="assets/figuras/fig-079.png" alt="Parte superior da tela Conferência do MDF-e">
+    <img class="module-img" src="assets/figuras/fig-080.png" alt="Parte inferior da mesma tela Conferência do MDF-e">
+    <p>As imagens <strong>mdfe 5</strong> e <strong>mdfe 6</strong> mostram posições diferentes da rolagem na <strong>mesma tela de conferência</strong>.</p>
+    <p>Em <strong>Viagem</strong>, confira Unidade, Origem, Destinos e Municípios de descarga. Em <strong>Transporte e carga</strong>, revise Veículo, Motorista, NF-e selecionadas, Valor da carga e Peso bruto.</p>
+    <p>Na seção <strong>Percurso</strong>, informe somente as UFs intermediárias, seguindo a ordem da viagem. Não repita a UF de origem nem as UFs de destino. Após a revisão, selecione <strong>Emitir MDF-e</strong>.</p>
+
+    <div class="sub-title">Confirmação da emissão</div>
+    <img class="module-img" src="assets/figuras/fig-081.png" alt="Modal Confirmar emissão antes do envio à SEFAZ">
+    <p>O modal <strong>Confirmar emissão</strong> apresenta a quantidade de NF-e, a quantidade de municípios de descarga e o valor da carga. A mensagem <strong>“A emissão será enviada à SEFAZ.”</strong> indica que essa é a última confirmação antes do envio.</p>
+    <p>Se ainda precisar revisar alguma informação, selecione <strong>CANCELAR</strong> e retorne. Se os dados estiverem corretos, selecione <strong>EMITIR MDF-E</strong>.</p>
+
+    <div class="sub-title">Validações e rejeições</div>
+    <img class="module-img" src="assets/figuras/fig-082.png" alt="Exemplo de emissão de MDF-e rejeitada">
+    <div class="alert"><span class="icon">⚠️</span><span>Quando alguma informação ou regra necessária não é atendida, o aplicativo pode apresentar <strong>“Não foi possível emitir”</strong> e informar o motivo da rejeição. A imagem mostra um exemplo relacionado ao tipo de transportador e ao proprietário do veículo de tração; <strong>não representa a única rejeição possível</strong>.</span></div>
+    <p>Leia o motivo apresentado, identifique ou corrija a situação necessária e somente depois realize uma nova tentativa. Este conjunto de imagens não demonstra uma tela de sucesso.</p>
+
+    <div class="sub-title">Fluxos resumidos</div>
+    <div class="flow-line"><strong>Com romaneio:</strong> Dashboard Balcão → Emissão MDF-e → localizar o romaneio → selecionar o romaneio → Conferência do MDF-e → revisar viagem, transporte, carga e percurso → Emitir MDF-e → confirmar emissão → envio da emissão.</div>
+    <div class="flow-line"><strong>Direto por NF-e:</strong> Dashboard Balcão → Emissão MDF-e → Emitir diretamente por NF-e → selecionar uma ou mais NF-e → selecionar Unidade → selecionar Motorista → selecionar Veículo → Conferir emissão → revisar viagem, transporte, carga e percurso → Emitir MDF-e → confirmar emissão → envio da emissão.</div>
+    <div class="flow-line"><strong>Em caso de rejeição:</strong> confirmar emissão → tentativa de emissão → “Não foi possível emitir” → consultar o motivo apresentado → corrigir a situação necessária → realizar uma nova tentativa.</div>
+  </div>
+
+  <div class="section" id="st-balcao-cotacao">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 23 — Set Transporte</div>
+      <h2>Cotação de Frete <span class="badge-role">Balcão</span></h2>
+      <p>Cálculo de frete e consulta de prazo utilizando as informações de frete previamente disponibilizadas pela empresa no SET Transporte.</p>
+    </div>
+
+    <div class="sub-title">Acesso pelo Dashboard</div>
+    <img class="module-img" src="assets/figuras/fig-083.png" alt="Dashboard do perfil Balcão com a opção Cotação Frete">
+    <p>No Dashboard do perfil <strong>Balcão</strong>, selecione <strong>Cotação Frete</strong>. A funcionalidade é aberta inicialmente na aba <strong>Cotar Frete</strong>.</p>
+    <p>Na parte superior existem duas abas: <strong>Cotar Frete</strong> e <strong>Prazo</strong>. Elas fazem parte da mesma funcionalidade; alterne entre elas conforme o tipo de consulta desejado.</p>
+
+    <div class="sub-title">Cotar Frete</div>
+    <img class="module-img" src="assets/figuras/fig-084.png" alt="Aba Cotar Frete e campos para informar os dados da carga">
+    <p>Na aba <strong>Cotar Frete</strong>, informe os dados da carga para solicitar o cálculo:</p>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Obrigatórios *</div><p>CEP de Origem<br>CEP de Destino<br>Peso total (kg)</p></div>
+      <div class="type-card"><div class="tag">Opcionais</div><p>Valor da NF (R$)<br>ID da Tabela</p></div>
+    </div>
+    <p>O campo <strong>Valor da NF (R$)</strong> é opcional e utilizado para Ad Valorem, conforme indicado na interface. O <strong>ID da Tabela</strong> também é opcional: a orientação <strong>“Opcional — omita para tabela padrão”</strong> informa que, sem um ID específico, será utilizada a tabela padrão disponibilizada pela empresa.</p>
+    <p>Após preencher os campos necessários, selecione <strong>Calcular Frete</strong> e consulte o resultado apresentado.</p>
+
+    <div class="sub-title">Consultar Prazo</div>
+    <img class="module-img" src="assets/figuras/fig-085.png" alt="Aba Prazo e campos para consulta do prazo de transporte">
+    <p>Para consultar o prazo relacionado ao transporte, selecione a aba <strong>Prazo</strong>. Informe:</p>
+    <div class="types-grid">
+      <div class="type-card"><div class="tag">Obrigatórios *</div><p>CEP de Origem<br>CEP de Destino</p></div>
+      <div class="type-card"><div class="tag">Opcionais</div><p>CNPJ da Transportadora<br>CNPJ do Embarcador</p></div>
+    </div>
+    <p>Os CNPJs opcionais devem ser preenchidos <strong>somente com números</strong>, conforme a orientação da própria tela. Depois de informar os dados necessários, selecione <strong>Consultar Prazo</strong> e consulte o resultado.</p>
+
+    <div class="info-box"><strong>Origem dos resultados:</strong> os valores e prazos dependem da tabela de frete disponibilizada pela empresa no SET Transporte. Esta seção não define fórmulas, percentuais, quantidade de dias ou regras de cálculo.</div>
+
+    <div class="sub-title">Fluxos resumidos</div>
+    <div class="flow-line"><strong>Entrada e alternância:</strong> Dashboard Balcão → Cotação Frete → Cotar Frete → permanecer nessa aba para calcular o valor ou selecionar Prazo para consultar o prazo.</div>
+    <div class="flow-line"><strong>Para cotação:</strong> Dashboard → Cotação Frete → informar CEP de origem → informar CEP de destino → informar peso → preencher informações opcionais quando necessário → Calcular Frete → consultar resultado.</div>
+    <div class="flow-line"><strong>Para prazo:</strong> Dashboard → Cotação Frete → selecionar Prazo → informar CEP de origem → informar CEP de destino → preencher CNPJs opcionais quando necessário → Consultar Prazo → consultar resultado.</div>
+  </div>
+
+  <div class="section" id="st-balcao-configuracoes">
+    <div class="section-header">
+      <div class="section-eyebrow">Módulo 24 — Set Transporte</div>
+      <h2>Configurações — Impressora Bluetooth <span class="badge-role">Balcão</span></h2>
+      <p>Localização e seleção de uma impressora entre os dispositivos Bluetooth encontrados pelo aplicativo.</p>
+    </div>
+
+    <div class="sub-title">Acesso às Configurações</div>
+    <p>No Dashboard do perfil <strong>Balcão</strong>, selecione <strong>Configurações</strong>. O aplicativo abre a área destinada à configuração da <strong>Impressora Bluetooth</strong>.</p>
+
+    <div class="sub-title">Nenhuma impressora configurada</div>
+    <img class="module-img" src="assets/figuras/fig-086.png" alt="BT 1 — Configurações sem nenhuma impressora Bluetooth configurada">
+    <p>Quando ainda não existe uma impressora definida, a tela informa <strong>“Nenhuma impressora configurada”</strong>. Selecione <strong>Buscar Impressoras</strong> para procurar dispositivos Bluetooth disponíveis nas proximidades.</p>
+
+    <div class="sub-title">Buscar Impressoras</div>
+    <img class="module-img" src="assets/figuras/fig-087.png" alt="BT 2 — Lista de dispositivos Bluetooth encontrados com identificadores censurados">
+    <p>Depois da busca, o aplicativo apresenta a seção <strong>Dispositivos encontrados</strong>. Cada item da lista pode exibir o nome do aparelho e sua identificação ou endereço Bluetooth.</p>
+    <p>Localize a impressora desejada e selecione o dispositivo correspondente. A busca pode mostrar <strong>outros aparelhos próximos que não são impressoras</strong>; confira o nome ou a identificação antes de selecionar.</p>
+
+    <div class="flow-line">Dashboard Balcão → Configurações → Impressora Bluetooth → Buscar Impressoras → visualizar dispositivos encontrados → selecionar a impressora desejada.</div>
+
+    <div class="info-box"><strong>Limite deste procedimento:</strong> as imagens fornecidas comprovam somente o acesso, a situação sem impressora configurada, a busca, a listagem e a seleção do dispositivo. Etapas posteriores de conexão, pareamento, confirmação ou impressão de teste não são demonstradas nesta documentação.</div>
+  </div>
+
+</main>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal-overlay" id="videoModal" onclick="if(event.target===this) closeVideoModal()">
+  <div class="video-modal-content">
+    <button class="video-modal-close" onclick="closeVideoModal()" aria-label="Fechar">&times;</button>
+    <video id="videoModalPlayer" controls></video>
+  </div>
+</div>
+
+<script>
+  function openVideoModal(src) {
+    const modal = document.getElementById('videoModal');
+    const player = document.getElementById('videoModalPlayer');
+    player.src = src;
+    modal.classList.add('show');
+    player.play();
+  }
+
+  function closeVideoModal() {
+    const modal = document.getElementById('videoModal');
+    const player = document.getElementById('videoModalPlayer');
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    modal.classList.remove('show');
+  }
+
+  function show(id, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item, .nav-sub-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    closeSidebar();
+  }
+
+  function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.querySelector('.sidebar-overlay').classList.toggle('show');
+  }
+
+  function closeSidebar() {
+    document.querySelector('.sidebar').classList.remove('open');
+    document.querySelector('.sidebar-overlay').classList.remove('show');
+  }
+
+  async function exportPDF() {
+    const btn = document.querySelector('.btn-pdf');
+    btn.textContent = '⏳ Gerando...';
+    btn.disabled = true;
+
+    const section = document.querySelector('.section.active');
+
+    // Container fora da tela, sempre com display:block, usado para renderizar
+    // a seção isoladamente em layout de desktop (900px) antes de capturar.
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.top = '0';
+    container.style.left = '-10000px';
+    container.style.width = '900px';
+    container.style.background = '#f9f9f9';
+    container.className = 'main';
+    container.style.margin = '0';
+    container.style.maxWidth = 'none';
+    container.style.padding = '1.5rem';
+    document.body.appendChild(container);
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 10;
+      const contentWidth = pageWidth - margin * 2;
+      const contentHeight = pageHeight - margin * 2;
+
+      const clone = section.cloneNode(true);
+      clone.style.display = 'block';
+      clone.style.animation = 'none';
+      clone.classList.add('active');
+      container.appendChild(clone);
+
+      // Aguarda o layout/render do clone antes de capturar
+      await Promise.all(Array.from(clone.querySelectorAll('img'), img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+      await new Promise(r => setTimeout(r, 80));
+
+      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, windowWidth: 900, backgroundColor: '#f9f9f9' });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const imgHeight = (canvas.height * contentWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = margin;
+
+      pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
+      heightLeft -= contentHeight;
+
+      while (heightLeft > 0) {
+        pdf.addPage();
+        position = margin - (imgHeight - heightLeft);
+        pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
+        heightLeft -= contentHeight;
+      }
+
+      pdf.save(`mapcloud-${section.id}.pdf`);
+    } catch (error) {
+      console.error('Falha ao exportar a seção em PDF:', error);
+      window.alert('Não foi possível gerar o PDF. Tente abrir o manual por um servidor HTTP local ou recarregue a página.');
+    } finally {
+      container.remove();
+      btn.textContent = '⬇ Exportar PDF';
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>

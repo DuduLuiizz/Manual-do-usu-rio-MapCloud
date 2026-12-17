@@ -1,0 +1,19 @@
+# Arquivos privados, fontes originais e cópias de trabalho
+.env
+.env.*
+*.pdf
+*.zip
+*.7z
+*.jpg
+*.jpeg
+*.webp
+*.log
+*.bak
+*.tmp
+raw/
+source/
+private/
+work/
+downloads/
+.DS_Store
+Thumbs.db
