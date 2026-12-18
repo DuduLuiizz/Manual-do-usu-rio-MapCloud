@@ -4,6 +4,12 @@ Documentação técnica e interativa de um sistema de gestão de transporte (TMS
 
 Esta é uma **edição demonstrativa de portfólio**, com dados operacionais, identificadores pessoais e documentos fiscais removidos das ilustrações. Ela documenta o aplicativo; não é uma distribuição do software nem um ambiente operacional conectado à MapCloud.
 
+## Demonstração online
+
+**[Acesse o manual interativo — GitHub Pages](https://duduluiizz.github.io/Manual-do-usu-rio-MapCloud/)**
+
+Explore as 25 seções diretamente pelo navegador, sem precisar baixar ou instalar o projeto.
+
 ## Recursos
 
 - 25 seções organizadas por módulo e perfil de usuário: Set Canhoto, Set Transporte, motorista e balcão.

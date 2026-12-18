@@ -1705,6 +1705,25 @@
     document.querySelector('.sidebar-overlay').classList.remove('show');
   }
 
+  // Cada faixa usa pixels distintos do canvas, sem sobreposição entre páginas.
+  // Quando possível, usamos os limites de blocos da seção como quebras naturais.
+  function getPDFPageSlices(totalHeight, pageCapacity, boundaries) {
+    const points = [...new Set(boundaries)].filter(y => y > 0 && y < totalHeight).sort((a, b) => a - b);
+    const slices = [];
+    let start = 0;
+    while (start < totalHeight) {
+      const limit = Math.min(totalHeight, start + pageCapacity);
+      let end = limit;
+      if (limit < totalHeight) {
+        const natural = points.filter(y => y > start && y <= limit).pop();
+        if (natural !== undefined) end = natural;
+      }
+      slices.push({ start, height: end - start });
+      start = end;
+    }
+    return slices;
+  }
+
   async function exportPDF() {
     const btn = document.querySelector('.btn-pdf');
     btn.textContent = '⏳ Gerando...';
@@ -1745,23 +1764,30 @@
       await Promise.all(Array.from(clone.querySelectorAll('img'), img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
       await new Promise(r => setTimeout(r, 80));
 
+      const layout = clone.getBoundingClientRect();
+      const blocks = Array.from(clone.children).filter(element => element.getBoundingClientRect().height > 0);
+      const breaks = blocks.flatMap((element, index) => {
+        const previous = blocks[index - 1];
+        // Não deixe um título de seção/subseção sozinho no final da página.
+        if (previous?.matches('.sub-title, .section-header, h2, h3, h4')) return [];
+        return [element.getBoundingClientRect().top - layout.top];
+      });
+
       const canvas = await html2canvas(clone, { scale: 2, useCORS: true, windowWidth: 900, backgroundColor: '#f9f9f9' });
+      const mmPerPixel = contentWidth / canvas.width;
+      const pageCapacity = Math.max(1, Math.floor(contentHeight / mmPerPixel));
+      const pixelBreaks = breaks.map(offset => Math.max(0, Math.round(offset * canvas.height / layout.height)));
+      const slices = getPDFPageSlices(canvas.height, pageCapacity, pixelBreaks);
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      const imgHeight = (canvas.height * contentWidth) / canvas.width;
-
-      let heightLeft = imgHeight;
-      let position = margin;
-
-      pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
-      heightLeft -= contentHeight;
-
-      while (heightLeft > 0) {
-        pdf.addPage();
-        position = margin - (imgHeight - heightLeft);
-        pdf.addImage(imgData, 'JPEG', margin, position, contentWidth, imgHeight);
-        heightLeft -= contentHeight;
-      }
+      slices.forEach(({ start, height }, index) => {
+        if (index > 0) pdf.addPage();
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = height;
+        const ctx = pageCanvas.getContext('2d');
+        ctx.drawImage(canvas, 0, start, canvas.width, height, 0, 0, canvas.width, height);
+        pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', margin, margin, contentWidth, height * mmPerPixel);
+      });
 
       pdf.save(`mapcloud-${section.id}.pdf`);
     } catch (error) {
